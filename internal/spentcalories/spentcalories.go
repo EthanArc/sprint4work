@@ -39,6 +39,10 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 
 	activType := subData[1] // Вид активности, полученная при вызове функции
 
+	if (timer <= 0) || (steps <= 0) { // Проверяем, что продолжительность больше 0
+		return 0, "", 0, errors.New("Продолжительность тренировки и количество шагов должны быть больше 0")
+	}
+
 	return steps, activType, timer, nil // 5. Возврат, если ошибок не было
 
 }

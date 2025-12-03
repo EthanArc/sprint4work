@@ -3,6 +3,7 @@ package daysteps
 import (
 	"errors"
 	"fmt"
+	"log"
 	"strconv"
 	"strings"
 	"time"
@@ -40,6 +41,10 @@ func parsePackage(data string) (int, time.Duration, error) {
 		return 0, 0, errors.New("Ошибка расчета длительности тренировки")
 	}
 
+	if timer <= 0 { //2. Проверяем, что продолжительность больше 0
+		return 0, 0, errors.New("Продолжительность тренировки должна быть больше 0")
+	}
+
 	return steps, timer, nil //6. Возврат функции, если ошибок не было
 
 }
@@ -50,7 +55,7 @@ func DayActionInfo(data string, weight, height float64) string {
 	steps, timer, err := parsePackage(data) // 1. Получаем данные о количестве шагов и продолжительности прогулки
 
 	if err != nil {
-		fmt.Println("ошибка при определении количества шагов")
+		log.Println("ошибка при определении количества шагов")
 		return ""
 	}
 
@@ -66,8 +71,13 @@ func DayActionInfo(data string, weight, height float64) string {
 
 	calSpent, err := spentcalories.WalkingSpentCalories(steps, weight, height, timer) // 5. Вычисляем количество потраченных калорий
 
+	if calSpent <= 0 { //2. Проверяем, что количество калорий больше 0
+		log.Println("Количество калорий отрицательное, либо равно нулю")
+		return ""
+	}
+
 	result := fmt.Sprintf( // 6. Формируем строку для возврата
-		"Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.",
+		"Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.\n",
 		steps,
 		distKM,
 		calSpent,
